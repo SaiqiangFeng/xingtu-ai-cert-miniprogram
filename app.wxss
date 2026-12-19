@@ -1,0 +1,157 @@
+/* v9 品牌语义变量：知识工程 × 专业认证 × 温和陪伴 */
+page {
+  --bg-page: #F3F1EB;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EAE6DC;
+  --bg-hero: #17243A;
+  --text-primary: #17243A;
+  --text-secondary: #5A6577;
+  --text-muted: #7F8B9E;
+  --text-inverse: #F3F1EB;
+  --brand-primary: #276BD9;
+  --brand-primary-soft: rgba(39, 107, 217, 0.10);
+  --brand-amber: #E9A34B;
+  --brand-amber-soft: rgba(233, 163, 75, 0.16);
+  --state-success: #228B5B;
+  --state-success-soft: rgba(34, 139, 91, 0.12);
+  --state-danger: #C84B31;
+  --state-danger-soft: rgba(200, 75, 49, 0.11);
+  --border-subtle: #E2DDD2;
+  --radius-card: 24rpx;
+  --radius-pill: 999rpx;
+  --shadow-card: 0 6rpx 24rpx rgba(23, 36, 58, 0.05);
+
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.55;
+  box-sizing: border-box;
+}
+
+@media (prefers-color-scheme: dark) {
+  page {
+    --bg-page: #0F1726;
+    --bg-surface: #17243A;
+    --bg-subtle: #20304B;
+    --bg-hero: #1E304F;
+    --text-primary: #F3F1EB;
+    --text-secondary: #B4C0D4;
+    --text-muted: #7E8FA8;
+    --text-inverse: #F3F1EB;
+    --brand-primary: #4D8DF0;
+    --brand-primary-soft: rgba(77, 141, 240, 0.18);
+    --brand-amber: #F2B665;
+    --brand-amber-soft: rgba(242, 182, 101, 0.18);
+    --state-success: #3DB87D;
+    --state-success-soft: rgba(61, 184, 125, 0.18);
+    --state-danger: #E8745B;
+    --state-danger-soft: rgba(232, 116, 91, 0.18);
+    --border-subtle: #293B5A;
+    --shadow-card: 0 8rpx 28rpx rgba(0, 0, 0, 0.25);
+  }
+}
+
+.page-wrap {
+  padding: 24rpx 28rpx 48rpx;
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1rpx solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: var(--shadow-card);
+}
+
+.hero-card {
+  background: var(--bg-hero);
+  color: var(--text-inverse);
+  border-radius: 28rpx;
+  padding: 32rpx 28rpx;
+  margin-bottom: 24rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.muted {
+  color: var(--text-secondary);
+  font-size: 24rpx;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 22rpx;
+  padding: 6rpx 16rpx;
+  border-radius: var(--radius-pill);
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary);
+  font-weight: 500;
+}
+
+.tag-amber {
+  background: var(--brand-amber-soft);
+  color: var(--brand-amber);
+}
+
+.tag-success {
+  background: var(--state-success-soft);
+  color: var(--state-success);
+}
+
+.tag-muted {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.btn-primary {
+  background: var(--brand-primary);
+  color: #FFFFFF;
+  border-radius: var(--radius-pill);
+  padding: 22rpx 32rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.btn-secondary {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-radius: var(--radius-pill);
+  padding: 18rpx 28rpx;
+  text-align: center;
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.progress-track {
+  height: 12rpx;
+  background: var(--bg-subtle);
+  border-radius: 999rpx;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--brand-primary);
+  border-radius: 999rpx;
+}
+
+.progress-fill-amber {
+  background: var(--brand-amber);
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

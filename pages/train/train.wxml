@@ -1,0 +1,142 @@
+<view class="page-wrap">
+  <!-- 顶部渐进式模式切换条 -->
+  <view class="mode-bar">
+    <view class="mode-pill {{quizMode === 'clean' ? 'mode-active' : ''}}" bindtap="onToggleQuizMode">
+      {{quizMode === 'clean' ? '✦ 清亮无干扰模式' : '◎ 深度探索模式'}}（点此切换）
+    </view>
+    <view wx:if="{{inSession}}" class="exit-link" bindtap="onExitSession">退出本轮</view>
+  </view>
+
+  <!-- 未开始训练：入口面板 -->
+  <view wx:if="{{!inSession}}">
+    <view class="hero-card">
+      <view style="font-size: 34rpx; font-weight: 700;">训练场 · 精准检验</view>
+      <view class="muted" style="color: rgba(243,241,235,0.8); margin-top: 8rpx;">
+        默认采用「清亮模式」专注做题；任何时候长按题目即可滑出溯源元数据、微卡与匿名知识路标。
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-title">选择训练模式</view>
+      <view class="arena-grid">
+        <view class="arena-item" data-mode="all" data-count="10" bindtap="onStartPreset">
+          <view class="arena-t">智能 10 题</view>
+          <view class="muted">未做题优先</view>
+        </view>
+        <view class="arena-item" data-mode="mistakes" data-count="15" bindtap="onStartPreset">
+          <view class="arena-t">错题与蒙对清零</view>
+          <view class="muted">精准消除盲区</view>
+        </view>
+        <view class="arena-item" data-mode="review" data-count="10" bindtap="onStartPreset">
+          <view class="arena-t">艾宾浩斯复测</view>
+          <view class="muted">6 阶间隔记忆</view>
+        </view>
+        <view class="arena-item" data-mode="predicted" data-count="10" bindtap="onStartPreset">
+          <view class="arena-t">2026 趋势预测</view>
+          <view class="muted">新考纲与新服务</view>
+        </view>
+      </view>
+      <view class="btn-primary" style="margin-top: 20rpx;" data-mode="mock" data-count="20" bindtap="onStartPreset">
+        开始 20 题限时模考（真实墙钟计时）
+      </view>
+    </view>
+  </view>
+
+  <!-- 训练进行中 -->
+  <view wx:if="{{inSession && currentQ}}">
+    <view class="row-between" style="margin-bottom: 16rpx;">
+      <view class="muted">第 {{idx + 1}} / {{queue.length}} 题 · {{currentQ.domain}} · {{currentQ.type === 'multiple' ? '多选题' : '单选题'}}</view>
+      <view class="row-between" style="gap: 14rpx;">
+        <text wx:if="{{isMock}}" class="tag tag-amber">⏱ {{remainText}}</text>
+        <text wx:if="{{currentQ.en}}" class="tag" bindtap="onToggleEn">{{showEn ? '切回中文' : 'EN 原文'}}</text>
+        <text class="tag tag-muted" bindtap="onOpenDetailDrawer">溯源/提示</text>
+      </view>
+    </view>
+
+    <!-- 题目卡片（支持长按呼出深度溯源与学习提示面板） -->
+    <view class="card" bindlongpress="onOpenDetailDrawer">
+      <view wx:if="{{quizMode === 'deep'}}" class="deep-meta-strip">
+        <text class="tag tag-muted">{{currentQ.provenance.originLabel}}</text>
+        <text class="tag tag-amber">{{currentQ.provenance.natureLabel}}</text>
+        <text class="tag tag-success">{{currentQ.provenance.verificationLabel}}</text>
+      </view>
+      <view class="stem-text">{{showEn && currentQ.en ? currentQ.en.stem : currentQ.stem}}</view>
+      <view class="muted" style="margin-top: 10rpx; font-size: 21rpx;">长按题目可查看溯源成分与学习提示</view>
+    </view>
+
+    <!-- 选项列表（中英已按打乱顺序同步映射） -->
+    <view wx:for="{{currentQ.options}}" wx:key="key"
+      class="opt-card {{item.selected ? 'opt-selected' : ''}} {{submitted && item.selected && !item.isAnswer ? 'opt-wrong' : ''}} {{submitted && item.isAnswer ? 'opt-right' : ''}}"
+      data-key="{{item.key}}" bindtap="onToggleOption">
+      <view class="opt-key">{{item.key}}</view>
+      <view class="opt-body">
+        <view>{{showEn && currentQ.en && currentQ.en.options ? currentQ.en.options[item.key] : item.text}}</view>
+        <view wx:if="{{submitted && item.rationale}}" class="opt-rat">{{item.rationale}}</view>
+      </view>
+    </view>
+
+    <!-- 提交与反馈 -->
+    <view wx:if="{{!submitted}}" class="btn-primary" style="margin-top: 20rpx;" bindtap="onSubmitAnswer">确认提交</view>
+
+    <view wx:if="{{submitted}}" class="card" style="margin-top: 20rpx;">
+      <view class="row-between" style="margin-bottom: 12rpx;">
+        <text class="tag {{isCorrect ? 'tag-success' : 'tag-amber'}}">
+          {{isCorrect ? '回答正确' : '回答有误 · 正确答案：' + answerText}}
+        </text>
+        <text wx:if="{{isCorrect}}" class="guess-btn" bindtap="onMarkGuessed">
+          {{guessedMarked ? '已标蒙对（提前复测）' : '其实我是蒙对的'}}
+        </text>
+      </view>
+      <view class="explain-text">{{showEn && currentQ.en && currentQ.en.explanation ? currentQ.en.explanation : currentQ.oneLineSummary}}</view>
+
+      <!-- 异步渗透轻提示（连续错 2 题时克制出现） -->
+      <view wx:if="{{showSoftSignpostHint}}" class="soft-hint" bindtap="onOpenDetailDrawer">
+        这里有一条内置示例学习提示，点此查看（或长按题目）→
+      </view>
+
+      <view class="btn-primary" style="margin-top: 20rpx;" bindtap="onNextQuestion">
+        {{idx + 1 < queue.length ? '下一题' : '完成本轮'}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 深度溯源与学习提示抽屉 -->
+  <view wx:if="{{showDetailDrawer && currentQ}}" class="drawer-mask" bindtap="onCloseDetailDrawer">
+    <view class="drawer-sheet" catchtap="noop">
+      <view class="row-between" style="margin-bottom: 16rpx;">
+        <text style="font-size: 30rpx; font-weight: 700;">题目溯源与学习提示</text>
+        <text class="muted" bindtap="onCloseDetailDrawer">关闭 ✕</text>
+      </view>
+
+      <view class="prov-box">
+        <view class="prov-row"><text class="muted">内容来源：</text><text>{{currentQ.provenance.originLabel}}</text></view>
+        <view class="prov-row"><text class="muted">题目性质：</text><text>{{currentQ.provenance.natureLabel}}</text></view>
+        <view class="prov-row"><text class="muted">核验状态：</text><text>{{currentQ.provenance.verificationLabel}}</text></view>
+        <view class="prov-row"><text class="muted">适用考纲：</text><text>{{currentQ.provenance.syllabusVersion}} · {{currentQ.domain}}</text></view>
+      </view>
+
+      <view class="sp-section">
+        <view class="row-between" style="margin-bottom: 10rpx;">
+          <text style="font-weight: 600;">知识提示（内置示例与本机私人笔记）</text>
+          <text style="color: var(--brand-primary); font-size: 24rpx;" bindtap="onNextSignpost">换一条 ↻</text>
+        </view>
+        <view wx:if="{{currentSignpost}}" class="sp-card">
+          <view class="row-between" style="margin-bottom: 8rpx;">
+            <text class="tag tag-amber">{{currentSignpost.categoryLabel}}</text>
+            <text class="muted">{{currentSignpost.authorAnon}}</text>
+          </view>
+          <view style="font-size: 26rpx; line-height: 1.55;">“{{currentSignpost.content}}”</view>
+          <view class="muted" style="margin-top: 10rpx; font-size: 21rpx;">{{signpostDisclaimer}}</view>
+        </view>
+
+        <view class="sp-input-box">
+          <input placeholder="给自己留一句提醒或避坑..." value="{{mySignpostInput}}" bindinput="onSignpostInput" />
+          <view class="row-between" style="margin-top: 12rpx;">
+            <view class="muted">仅保存在本机，不会公开或上传</view>
+            <view class="tag" bindtap="onSaveSignpost">保存私人笔记</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

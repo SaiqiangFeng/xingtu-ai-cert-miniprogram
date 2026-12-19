@@ -1,0 +1,22 @@
+.ledger-grid { display: flex; gap: 14rpx; margin-top: 22rpx; }
+.ledger-box { flex: 1; background: rgba(255,255,255,0.09); border-radius: 18rpx; padding: 18rpx 10rpx; text-align: center; }
+.ledger-num { font-size: 38rpx; font-weight: 700; color: #FFFFFF; }
+.ledger-lbl { font-size: 23rpx; margin-top: 4rpx; }
+.ledger-sub { font-size: 19rpx; opacity: 0.65; margin-top: 4rpx; }
+
+.add-log-box { background: var(--bg-page); padding: 18rpx; border-radius: 16rpx; margin-bottom: 18rpx; }
+.inp { background: var(--bg-surface); border: 1rpx solid var(--border-subtle); border-radius: 12rpx; padding: 14rpx 16rpx; margin-bottom: 12rpx; font-size: 25rpx; }
+.cog-item { padding: 16rpx 0; border-bottom: 1rpx solid var(--border-subtle); }
+.cog-item:last-child { border-bottom: none; }
+.cog-before { font-size: 24rpx; color: var(--text-muted); margin-top: 8rpx; text-decoration: line-through; }
+.cog-after { font-size: 25rpx; color: var(--text-primary); margin-top: 6rpx; }
+
+.picker-row { display: flex; gap: 14rpx; }
+.picker-chip { background: var(--bg-page); border: 1rpx solid var(--border-subtle); border-radius: 14rpx; padding: 14rpx 20rpx; font-size: 25rpx; }
+.status-note { margin-top: 14rpx; padding: 12rpx 16rpx; background: var(--brand-primary-soft); color: var(--brand-primary); border-radius: 12rpx; font-size: 24rpx; }
+
+.tier-row { padding: 14rpx 18rpx; border-radius: 14rpx; background: var(--bg-page); border: 2rpx solid transparent; margin-bottom: 10rpx; }
+.tier-active { border-color: var(--brand-primary); background: var(--brand-primary-soft); }
+.reunion-box { margin-top: 16rpx; padding: 16rpx; background: var(--brand-amber-soft); border-radius: 14rpx; }
+
+.imp-area { width: 100%; height: 120rpx; background: var(--bg-page); border: 1rpx solid var(--border-subtle); border-radius: 14rpx; padding: 14rpx; font-size: 23rpx; box-sizing: border-box; }

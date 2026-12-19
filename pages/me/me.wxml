@@ -1,0 +1,78 @@
+<view class="page-wrap">
+  <!-- 顶部三账本面板 -->
+  <view class="hero-card">
+    <view class="row-between">
+      <view style="font-size: 32rpx; font-weight: 700;">{{rank.title}}</view>
+      <text class="tag tag-amber">三账本 · 永不清零</text>
+    </view>
+    <view class="muted" style="color: rgba(243,241,235,0.78); margin-top: 6rpx;">{{rank.nextHint}}</view>
+    <view class="ledger-grid">
+      <view class="ledger-box">
+        <view class="ledger-num">{{ledgers.growthG}}</view>
+        <view class="ledger-lbl">成长值 G</view>
+        <view class="ledger-sub">持续投入</view>
+      </view>
+      <view class="ledger-box">
+        <view class="ledger-num" style="color: var(--brand-amber);">{{readinessM}}</view>
+        <view class="ledger-lbl">能力证据 M</view>
+        <view class="ledger-sub">综合评估（非通过概率）</view>
+      </view>
+      <view class="ledger-box">
+        <view class="ledger-num">{{ledgers.creditC}}</view>
+        <view class="ledger-lbl">贡献信用 C</view>
+        <view class="ledger-sub">路标与纠错</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 认知成长档案（以前的误解 vs 现在的解释） -->
+  <view class="card">
+    <view class="section-title">
+      <text>认知成长档案</text>
+      <text class="tag" bindtap="onToggleAddLog">{{showAddLog ? '取消' : '+ 记录顿悟'}}</text>
+    </view>
+    <view wx:if="{{showAddLog}}" class="add-log-box">
+      <input class="inp" placeholder="知识点名称（如：LoRA 与全量微调）" value="{{logConcept}}" data-field="logConcept" bindinput="onLogInput" />
+      <input class="inp" placeholder="以前的理解 / 误解" value="{{logBefore}}" data-field="logBefore" bindinput="onLogInput" />
+      <input class="inp" placeholder="现在的清晰解释" value="{{logAfter}}" data-field="logAfter" bindinput="onLogInput" />
+      <view class="btn-primary" style="padding: 16rpx;" bindtap="onSaveCognitiveLog">写入成长档案</view>
+    </view>
+    <view wx:for="{{cognitiveLogs}}" wx:key="id" class="cog-item">
+      <view class="row-between">
+        <text style="font-weight: 600;">{{item.concept}}</text>
+        <text class="muted">{{item.createdAt}}</text>
+      </view>
+      <view class="cog-before">以前：{{item.beforeUnderstanding}}</view>
+      <view class="cog-after">现在：{{item.afterUnderstanding}}</view>
+    </view>
+  </view>
+
+  <!-- 版本与免责说明（首发纯本地离线版） -->
+  <view class="card">
+    <view class="section-title">
+      <text>版本与说明</text>
+      <text class="tag tag-muted">离线初版 v9.0.2</text>
+    </view>
+    <view class="muted">本小程序为个人 AI 认证学习辅助工具，非 AWS / NVIDIA 官方认证机构。当前版本无需登录、不含云端同步或公开社区功能，学习记录与笔记仅保存在本机。</view>
+  </view>
+
+  <!-- 资料与数据管理（去“导入真题”化 + 完整备份恢复） -->
+  <view class="card">
+    <view class="section-title">
+      <text>资料与数据迁移</text>
+      <text class="tag tag-muted">Schema v9</text>
+    </view>
+    <view class="muted" style="margin-bottom: 12rpx;">
+      学习数据默认保存在当前设备，不会自动上传云端。建议定期导出备份；恢复会覆盖当前本地进度。
+    </view>
+    <view class="muted" style="margin-bottom: 12rpx;">
+      自定义题库导入（当前认证已导入 {{importedCount}} 题；统一标为「用户导入 · 待核验」，不冒充官方真题）：
+    </view>
+    <textarea class="imp-area" placeholder='粘贴 JSON 数组：[{"stem":"...","options":[{"key":"A","text":"..."}],"answer":["A"]}]' value="{{importJsonText}}" bindinput="onImportInput" />
+    <view class="btn-secondary" style="margin-top: 12rpx;" bindtap="onImportQuestions">导入自定义练习题</view>
+    <view class="row-between" style="margin-top: 20rpx; gap: 16rpx;">
+      <view class="btn-secondary" style="flex:1;" bindtap="onExportBackup">导出进度备份</view>
+      <view class="btn-secondary" style="flex:1;" bindtap="onRestoreBackup">从剪贴板恢复</view>
+    </view>
+  </view>
+</view>

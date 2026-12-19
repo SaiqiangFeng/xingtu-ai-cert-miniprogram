@@ -1,0 +1,116 @@
+<view class="page-wrap">
+  <!-- 顶部认证切换与多厂商路线图入口 -->
+  <view class="cert-bar">
+    <view class="cert-pills">
+      <view wx:for="{{activeCerts}}" wx:key="id"
+        class="cert-pill {{activeCertId === item.id ? 'cert-pill-active' : ''}}"
+        data-id="{{item.id}}" bindtap="onSwitchCert">
+        {{item.shortName}}
+      </view>
+    </view>
+    <view class="roadmap-btn" bindtap="onToggleRoadmap">多厂商路线 ▾</view>
+  </view>
+
+  <!-- 多厂商认证目录占位抽屉 -->
+  <view wx:if="{{showRoadmap}}" class="card roadmap-box">
+    <view class="section-title">
+      <text>多厂商 AI 认证路线图</text>
+      <text class="tag tag-amber">后续规划</text>
+    </view>
+    <view wx:for="{{allCerts}}" wx:key="id" class="roadmap-item">
+      <view>
+        <view class="roadmap-name">{{item.shortName}} · {{item.vendor}}</view>
+        <view class="muted">{{item.productTypeLabel}} · {{item.syllabusVersion}}</view>
+      </view>
+      <text class="tag {{item.status === 'active' ? 'tag-success' : 'tag-muted'}}">
+        {{item.status === 'active' ? '已启用' : '规划中'}}
+      </text>
+    </view>
+  </view>
+
+  <!-- 指挥中心 Hero -->
+  <view class="hero-card">
+    <view class="row-between">
+      <view class="hero-kicker">{{activeCert.fullName}}</view>
+      <picker mode="date" value="{{targetDate}}" bindchange="onDateChange">
+        <view class="date-chip">{{daysLeftText}}</view>
+      </picker>
+    </view>
+    <view class="hero-stage">{{stage.name}}</view>
+    <view class="hero-sub">{{stage.hint}}</view>
+
+    <!-- 三维度独立指标 -->
+    <view class="tri-grid">
+      <view class="tri-item">
+        <view class="tri-num">{{metrics.learningProgress}}%</view>
+        <view class="tri-label">学习进度</view>
+        <view class="tri-meta">{{metrics.tutRead}}/{{metrics.tutTotal}}章 · {{metrics.cardMastered}}/{{metrics.cardTotal}}卡</view>
+      </view>
+      <view class="tri-item">
+        <view class="tri-num">{{metrics.knowledgeMastery}}%</view>
+        <view class="tri-label">知识掌握</view>
+        <view class="tri-meta">非蒙对独立稳固度</view>
+      </view>
+      <view class="tri-item">
+        <view class="tri-num tri-amber">{{metrics.sampleSufficient ? metrics.examReadiness : '—'}}</view>
+        <view class="tri-label">考试准备度</view>
+        <view class="tri-meta">{{metrics.sampleSufficient ? '基础评估样本已满足' : '样本不足，不作判断'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日动态学习安排 -->
+  <view class="card">
+    <view class="section-title">
+      <text>今天的学习安排</text>
+      <text class="tag">预计 {{plan.totalMinutes}} 分钟</text>
+    </view>
+
+    <!-- 用户主动情境微调条 -->
+    <scroll-view scroll-x class="mood-scroll">
+      <view class="mood-row">
+        <view wx:for="{{moodOptions}}" wx:key="key"
+          class="mood-chip {{plan.mood === item.key ? 'mood-chip-active' : ''}}"
+          data-mood="{{item.key}}" bindtap="onSelectMood">
+          {{item.label}}
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 任务列表 -->
+    <view class="task-list">
+      <view wx:for="{{plan.tasks}}" wx:key="id" class="task-item" data-idx="{{index}}" bindtap="onRunTask">
+        <view class="task-main">
+          <view class="task-badge">{{item.badge}}</view>
+          <view class="task-title">{{item.title}}</view>
+        </view>
+        <view class="task-arrow">前往 →</view>
+      </view>
+    </view>
+
+    <!-- 可解释推荐理由 -->
+    <view class="reason-box">
+      <view class="reason-title">为什么这样安排？</view>
+      <view class="reason-text">{{plan.reason}}</view>
+    </view>
+
+    <view class="btn-primary" bindtap="onStartPrimary">开始今天的学习</view>
+  </view>
+
+  <!-- 五大考纲领域掌握度 -->
+  <view class="card">
+    <view class="section-title">
+      <text>考纲领域掌握度</text>
+      <text class="muted">共内置 {{metrics.questionTotal}} 题</text>
+    </view>
+    <view wx:for="{{metrics.domainStats}}" wx:key="id" class="domain-row" data-id="{{item.id}}" bindtap="onTapDomain">
+      <view class="row-between" style="margin-bottom: 10rpx;">
+        <view class="domain-name">{{item.id}} · {{item.name}} <text class="muted">({{item.weight}}%)</text></view>
+        <view class="domain-val">{{item.mastery}}% · <text class="star-tag">{{item.starLabel}}</text></view>
+      </view>
+      <view class="progress-track">
+        <view class="progress-fill {{item.mastery < 50 ? 'progress-fill-amber' : ''}}" style="width: {{item.mastery}}%;"></view>
+      </view>
+    </view>
+  </view>
+</view>

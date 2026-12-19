@@ -1,0 +1,97 @@
+<view class="page-wrap">
+  <view class="seg-bar">
+    <view class="seg-item {{subTab === 'starmap' ? 'seg-active' : ''}}" data-tab="starmap" bindtap="onSwitchSub">知识星图</view>
+    <view class="seg-item {{subTab === 'tutorials' ? 'seg-active' : ''}}" data-tab="tutorials" bindtap="onSwitchSub">中文教程</view>
+    <view class="seg-item {{subTab === 'cards' ? 'seg-active' : ''}}" data-tab="cards" bindtap="onSwitchSub">知识微卡</view>
+    <view class="seg-item {{subTab === 'glossary' ? 'seg-active' : ''}}" data-tab="glossary" bindtap="onSwitchSub">术语速查</view>
+  </view>
+
+  <!-- 1. 知识星图（v9 体验锚点：亮度严格对应真实学习状态） -->
+  <view wx:if="{{subTab === 'starmap'}}">
+    <view class="hero-card">
+      <view class="row-between">
+        <text class="star-title">{{certName}} · 知识星图</text>
+        <text class="tag tag-amber">点亮星图 · 留下路标</text>
+      </view>
+      <view class="muted" style="color: rgba(243,241,235,0.78); margin-top: 8rpx;">
+        星节点亮度仅由真实学习与独立答对状态驱动，不做虚假装饰。点击任一星域可直接进入专项训练。
+      </view>
+    </view>
+
+    <view class="star-grid">
+      <view wx:for="{{domainStats}}" wx:key="id"
+        class="card star-node star-{{item.starState}}"
+        data-domain="{{item.id}}" bindtap="onDrillDomain">
+        <view class="row-between">
+          <view class="star-dot dot-{{item.starState}}"></view>
+          <text class="tag {{item.starState === 'lit' ? 'tag-success' : 'tag-amber'}}">{{item.starLabel}}</text>
+        </view>
+        <view class="node-id">{{item.id}} · 占分 {{item.weight}}%</view>
+        <view class="node-name">{{item.name}}</view>
+        <view class="muted" style="margin-top: 8rpx;">已练 {{item.attempted}}/{{item.total}} 题 · 掌握 {{item.mastery}}%</view>
+        <view class="node-slot">进入该领域专项训练 →</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 中文教程 -->
+  <view wx:if="{{subTab === 'tutorials'}}">
+    <view wx:for="{{tutorials}}" wx:key="id" class="card">
+      <view class="row-between" data-id="{{item.id}}" bindtap="onToggleTut">
+        <view style="flex:1;">
+          <view class="tut-title">{{item.title}}</view>
+          <view class="muted">{{item.domain || '核心专题'}}{{item.readMinutes ? ' · 约 ' + item.readMinutes + ' 分钟' : ''}} · {{item.isRead ? '已完成阅读' : '待学习'}}</view>
+        </view>
+        <text class="tag {{item.isRead ? 'tag-success' : ''}}">
+          {{expandedTutId === item.id ? '收起' : '展开'}}
+        </text>
+      </view>
+      <view wx:if="{{expandedTutId === item.id}}" class="tut-body">
+        <view wx:if="{{item.summary}}" class="tut-summary">{{item.summary}}</view>
+        <view wx:for="{{item.sections}}" wx:for-item="sec" wx:key="heading" class="tut-sec">
+          <view class="sec-h">{{sec.heading}}</view>
+          <view class="sec-p">{{sec.body || sec.content}}</view>
+          <view wx:if="{{sec.analogy}}" class="card-example">{{sec.analogy}}</view>
+          <view wx:if="{{sec.pitfall}}" class="trap-box">{{sec.pitfall}}</view>
+        </view>
+        <view class="row-between" style="margin-top: 20rpx;">
+          <view class="btn-secondary" data-domain="{{item.domain}}" bindtap="onDrillDomain">去练配套题</view>
+          <view class="btn-primary" style="padding: 16rpx 28rpx;" data-id="{{item.id}}" bindtap="onMarkTutRead">标记已读</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 3. 知识微卡 -->
+  <view wx:if="{{subTab === 'cards'}}">
+    <view wx:for="{{cards}}" wx:key="id" class="card">
+      <view class="row-between" style="margin-bottom: 10rpx;">
+        <text class="tag">{{item.domain || '核心概念'}}</text>
+        <view class="master-btn {{item.isMastered ? 'master-on' : ''}}"
+          data-id="{{item.id}}" bindtap="onToggleCardMaster">
+          {{item.isMastered ? '★ 已点亮' : '☆ 点亮微卡'}}
+        </view>
+      </view>
+      <view class="card-title">{{item.title}}</view>
+      <view class="card-text">{{item.plainSummary || item.oneLiner || item.summary || item.core}}</view>
+      <view wx:if="{{item.businessExample}}" class="card-example">示例：{{item.businessExample}}</view>
+      <view wx:if="{{item.examKeywordsText || item.examTrap}}" class="trap-box">考场线索：{{item.examKeywordsText || item.examTrap}}</view>
+    </view>
+  </view>
+
+  <!-- 4. 术语速查 -->
+  <view wx:if="{{subTab === 'glossary'}}">
+    <view class="card" style="padding: 16rpx 24rpx;">
+      <input placeholder="搜索英文或中文 AI 术语（如 RAG、LoRA、AgentCore）" value="{{searchKey}}" bindinput="onSearchGlossary" />
+    </view>
+    <view wx:if="{{!glossary.length}}" class="card muted" style="text-align: center;">未找到匹配的术语</view>
+    <view wx:for="{{glossary}}" wx:key="term" class="card">
+      <view class="row-between">
+        <view class="card-title">{{item.term}}</view>
+        <text class="tag tag-muted">{{item.zh}}</text>
+      </view>
+      <view class="card-text" style="margin-top: 8rpx;">{{item.brief || item.desc}}</view>
+      <view wx:if="{{item.trigger}}" class="trap-box">做题线索：{{item.trigger}}</view>
+    </view>
+  </view>
+</view>

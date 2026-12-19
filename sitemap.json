@@ -1,0 +1,9 @@
+{
+  "desc": "AI 认证学习与成长平台",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}
